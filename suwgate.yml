@@ -24,6 +24,10 @@ settings:
         command: just api-types
       - path: "**/contract/openapi.json"
         command: just api-types
+steps:
+  configure:
+    e2e:
+      limitSeconds: 900
 dev:
   name: suwagcms
   portOffset: 30
