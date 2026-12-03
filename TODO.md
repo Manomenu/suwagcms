@@ -2,7 +2,7 @@
 
 ## When suwgate has them: what the move to suwgate left behind
 
-- Lookups that went with the deleted scripts: the guardrails of one criterion (`just criteria AC-…`) and the tests that pin another
+- Lookups that went with the deleted scripts: the guardrails of one criterion by its id (`just criteria` lists them all) and the tests that pin another
   repository's contract (`just contracts`); and moving the pin of `vdoc.py` (`just criteria-update`), which suwgate holds now.
 
 ## When the first spec's criteria need a strength check
