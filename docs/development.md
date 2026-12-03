@@ -21,7 +21,9 @@ just server               # the API alone (suwgate dev server); just web the web
 just logs                 # why did it fail? last warnings/errors of the newest server log (see below)
 just api-types            # regenerate contract/openapi.json and Suwagcms.Web/src/api/openapi.d.ts after changing a record the API
                           # exposes; then raise the contract's version in contract/package.json
-just slow-tests           # the 10 slowest .NET tests (-n 25 for more): a report, the gate never measures time
+just slow-tests           # the 10 slowest tests of each category, dotnet, e2e, unit (just slow-tests e2e for one, -n 25 for
+                          # more): a report, the gate never measures time
+just criteria             # every acceptance criterion of the specs with the test that guards it (kind and file:line)
 just mutate               # Stryker.NET (MTP runner, preview) on the server code changed since master; needs a master with commits
 just sdk-publish 0.1.0    # releases the SDK to nuget.org through CI (docs/release.md)
 just up / just down       # the container stack on http://127.0.0.1:8220, then the smoke test
@@ -67,6 +69,10 @@ tracks is the owner's. `settings.hooks` in `suwgate.yml` adds this repository's 
 
 `.githooks/pre-commit` runs `suwgate hook pre-commit`: gitleaks on what is being committed, then the quick gate. The full gate and CI
 run gitleaks too, but a secret found after the push is already on GitHub and in every clone.
+
+`.githooks/pre-push` runs `suwgate hook pre-push` and `suwgate hook guard-pr` in `.claude/settings.json` refuses an agent's push,
+pull request and any `--no-verify`: a push or a pull request whose tree has no ship record is refused. `suwgate ship` writes the
+record after every step of the gate passed except the browser tests whose files did not change.
 
 ## Personal agent rules
 

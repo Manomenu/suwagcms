@@ -24,10 +24,10 @@ lines: a new top-level folder needs its line here, a deleted one loses it.
 - `.dockerignore` — keeps `node_modules`, `bin`, `obj` and `.env` out of the build context.
 - `.github/` — `workflows/ci.yml`: one call of suwgate's reusable gate workflow: the gate (the browser tests included) and the images built and smoke-tested (`smoke: true`); no image is published, the registry is project-specific. A second workflow, started by hand, releases the SDK to nuget.org.
 - `.vscode/` — the editor's glue, shared: recommended extensions, formatter per language, the schema of `suwgate.yml`, file nesting, debug launch, tasks that run the gate. No style rules (they live in `.editorconfig` and the formatters' configs, so Rider agrees).
-- `.githooks/` — `pre-commit` runs `suwgate hook pre-commit`: gitleaks on what is being committed, then the quick gate; `just sync` enables it.
+- `.githooks/` — `pre-commit` runs `suwgate hook pre-commit`: gitleaks on what is being committed, then the quick gate; `pre-push` runs `suwgate hook pre-push`, which refuses a push without a ship record (`suwgate ship`); `just sync` enables them.
 - `docs/` — documentation for people working on the repo: this map, `development.md`, `release.md`, the specs in `visual/spec/` (their acceptance criteria live as guardrails, see AGENTS.md), decisions above one feature in `adr/`.
 - `scripts/` — `scripts/.internal/` holds the SDK tools that `just` runs: `sdk-schema.sh`, `sdk-version.sh`, `sdk-publish.sh`, `sdk-publish-local.sh`; the local stack, `api-types` and `slow-tests` are `suwgate dev`. The gate refuses a script that nothing calls.
-- `.claude/` — the committed Claude Code settings: `suwgate hook stop` runs the quick gate when Claude stops, `suwgate hook guard-edit` protects migrations, generated files, and the gate with the lint configs (`ALLOW_GATE_EDIT=1 claude` lifts the last).
+- `.claude/` — the committed Claude Code settings: the hooks `stop` (the quick gate when Claude stops), `guard-edit` (migrations, generated files, the gate; `ALLOW_GATE_EDIT=1 claude` lifts the last) and `guard-pr` (a push or pull request without a ship record).
 - `.config/` — `dotnet-tools.json`: the pinned CSharpier.
 - `tmux-dev.just` — the `justfile` module of the local stack; a tool's own module is `<folder>/mod.just`.
 

@@ -61,7 +61,12 @@ e2e *args:
 check-quick:
     @{{ suwgate }} check --quick
 
-# Which .NET tests take the longest: runs them all once and lists the slowest (-n 25 for more); a report, never a check
+# Which acceptance criterion is guarded by which test: every criterion of the specs with its kind of test and file:line
+[group('maintenance')]
+criteria:
+    @{{ suwgate }} step criteria --verbose
+
+# Which tests take the longest, per category (dotnet, e2e, unit): runs them once and lists the slowest (just slow-tests e2e, -n 25 for more); a report, never a check
 [group('maintenance')]
 [positional-arguments]
 slow-tests *args:
