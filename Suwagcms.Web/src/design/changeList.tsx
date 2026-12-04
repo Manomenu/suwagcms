@@ -167,8 +167,9 @@ export function ChangeList({
             onPageChange={paging.onMove}
             pageSize={1}
             total={paging.pages}
-            loading={entries === null}
-            failure={failure}
+            {...(paging.hasNext === undefined ? {} : { hasNext: paging.hasNext })}
+            loading={entries === null || paging.asking}
+            failure={failure ?? paging.failure}
             locale="en-GB"
             labels={{ empty: empty ?? `No change has been recorded since ${since?.slice(0, 10) ?? ""}.` }}
         />
