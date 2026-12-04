@@ -75,7 +75,10 @@ describe("the shared list of changes", () => {
         expect(html).toContain('aria-label="History"');
         expect(html).toContain("edited");
         expect(html).toContain('<time dateTime="2026-11-04T21:40:00.000Z"');
-        expect(html).toMatch(/>4 Nov 2026, \d{2}:40<\/time>/);
+        const local = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(
+            new Date("2026-11-04T21:40:00Z"),
+        );
+        expect(html).toContain(`>${local}</time>`);
         expect(html).toContain("revision 8");
         expect(html).toContain("content");
         expect(html).toContain("Wycena domu: 900 zł");
@@ -123,6 +126,7 @@ describe("the shared list of changes", () => {
         for (const html of [list(null), list([]), list([edited, added, deleted], 2)]) {
             expect(html).not.toMatch(/<h[1-6]/);
             expect(textOf(html)).not.toMatch(/history/i);
+            expect(html).not.toMatch(/aria-label="[^"]*history/i);
         }
     });
 

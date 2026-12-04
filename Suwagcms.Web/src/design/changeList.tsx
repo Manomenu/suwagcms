@@ -171,7 +171,7 @@ export function ChangeList({
             loading={entries === null || paging.asking}
             failure={failure ?? paging.failure}
             locale="en-GB"
-            labels={{ empty: empty ?? `No change has been recorded since ${since?.slice(0, 10) ?? ""}.` }}
+            labels={{ list: "", empty: empty ?? `No change has been recorded since ${since?.slice(0, 10) ?? ""}.` }}
         />
     );
 }

@@ -2,6 +2,7 @@ import { Alert, Spinner } from "@maniumek/suwfrontkit";
 import { Redirect } from "wouter";
 
 import { useResourceEditor } from "@/api/resourceEditor";
+import { ResourceEdit } from "@/design/resourceEdit";
 
 import { knowledgeBasesApi } from "./api";
 import { emptyForm, formOf } from "./knowledgeBaseForm";
@@ -25,16 +26,18 @@ export function KnowledgeBasesScreen({ bot }: { bot: string }) {
             />
         );
 
+    const frame = {
+        showUses: false,
+        noun: "knowledge base",
+        plural: "knowledge bases",
+        addTitle: "Add a knowledge base",
+        ...editor.panels,
+    };
+    if (!frame.ready || frame.missingId !== null) return <ResourceEdit {...frame}>{null}</ResourceEdit>;
     return (
         <KnowledgeBaseForm
             key={editor.item?.id ?? "add"}
-            frame={{
-                showUses: false,
-                noun: "knowledge base",
-                plural: "knowledge bases",
-                addTitle: "Add a knowledge base",
-                ...editor.panels,
-            }}
+            frame={frame}
             bot={bot}
             initial={editor.item === null ? emptyForm() : formOf(editor.item)}
             {...editor.formProps}

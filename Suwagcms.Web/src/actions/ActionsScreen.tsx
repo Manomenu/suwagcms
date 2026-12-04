@@ -63,6 +63,7 @@ export function ActionsScreen({ bot }: { bot: string }) {
             />
         ),
     };
+    if (!frame.ready || frame.missingId !== null) return <ResourceEdit {...frame}>{null}</ResourceEdit>;
     if (action !== null && isCode(action)) {
         return (
             <ResourceEdit {...frame}>
