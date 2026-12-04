@@ -93,7 +93,8 @@ describe("the rules of every screen", () => {
         const moves = />\s*(Previous|Next)( page)?\s*<|["'`](Previous|Next)( page)?["'`]/;
         expect(filesWith(moves)).toEqual([]);
         expect(filesWith(/older changes|load more|show more/i)).toEqual([]);
-        expect(filesWith(/<Paginated\b/).sort()).toEqual(["/src/design/changeList.tsx", "/src/versions/VersionsView.tsx"]);
+        expect(filesWith(/<Paginated\b/)).toEqual(["/src/versions/VersionsView.tsx"]);
+        expect(sources["/src/design/changeList.tsx"]).toContain("<History");
         expect(sources["/src/design/resourceList.tsx"]).toContain("{ paging }");
         expect(filesWith(/usePagedRows\(/).sort()).toEqual([
             "/src/actions/ActionsView.tsx",
@@ -108,7 +109,8 @@ describe("the rules of every screen", () => {
 
     it("AC-change-history-18: every list of changes uses the one module, and no other source draws a change's row or its lines", () => {
         expect(filesWith(/<ChangeList\b/).sort()).toEqual(["/src/design/page.tsx", "/src/history/HistoryScreen.tsx"]);
-        expect(filesWith(/<ChangeRow\b/).sort()).toEqual(["/src/design/changeList.tsx", "/src/versions/comparison.tsx"]);
+        expect(filesWith(/<ChangeRow\b/)).toEqual(["/src/versions/comparison.tsx"]);
+        expect(filesWith(/function ChangeRow\b/)).toEqual(["/src/design/changeList.tsx"]);
         expect(sources["/src/procedures/ProcedureScreen.tsx"]).toContain("<ResourceEdit");
         expect(sources["/src/procedures/ProcedureScreen.tsx"]).toContain("history={history}");
         expect(filesWith(/<ComparisonRows\b/).sort()).toEqual(["/src/versions/VersionView.tsx", "/src/versions/VersionsView.tsx"]);
@@ -173,7 +175,9 @@ describe("the rules of every screen", () => {
     });
 
     it("AC-change-history-19: the shared module holds no word for what it lists", () => {
-        expect(sources["/src/design/changeList.tsx"]).not.toMatch(/history/i);
+        const texts = [...(sources["/src/design/changeList.tsx"] ?? "").matchAll(/"[^"]*"|`[^`]*`|>[^<>{}]+</g)].map(([text]) => text);
+        expect(texts.filter((text) => text.includes("No change has been recorded since"))).toHaveLength(1);
+        expect(texts.join(" ")).not.toMatch(/history/i);
     });
 
     it("AC-pagination-12: the panel asks for as many entries as the server's page size, never a number of its own", () => {

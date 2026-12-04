@@ -46,7 +46,10 @@ test("AC-change-history-1: a resource's History panel shows a change with its ol
 
     const panel = page.getByRole("region", { name: "History" });
     await expect(panel.getByText("revision 2")).toBeVisible();
-    await expect(panel.locator("li").filter({ hasText: "revision 2" })).toContainText("title: Oferta → Nowa oferta");
+    const edited = panel.locator("li").filter({ hasText: "revision 2" });
+    await edited.getByText("Details", { exact: true }).click();
+    await expect(edited.getByText("Oferta", { exact: true })).toBeVisible();
+    await expect(edited).toContainText("title: Oferta → Nowa oferta");
 });
 
 test("AC-change-history-22: a procedure's edit screen lists its changes in the shared panel, a changed step as a part that opens, with no JSON (AC-change-history-18)", async ({
@@ -69,6 +72,8 @@ test("AC-change-history-22: a procedure's edit screen lists its changes in the s
     await expect(panel.getByRole("heading", { name: "History" })).toHaveCount(1);
     const edited = panel.locator("li").filter({ hasText: "revision 2" });
     const part = edited.getByText("step 'answer' changed");
+    await expect(part).toBeHidden();
+    await edited.getByText("Details", { exact: true }).click();
     await expect(part).toBeVisible();
     await expect(edited.getByText("say:")).toBeHidden();
     await part.click();

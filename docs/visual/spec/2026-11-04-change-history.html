@@ -490,13 +490,13 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
   </table>
   <p>Inside the module no word says history, in any state: while loading it says “Loading…”, and with nothing to show it says “No change has been recorded since 2026-11-04.” Moving between pages is <code>pagination</code>'s, with “Older changes” gone and the panel's place under <code>historyPage</code>; nothing here repeats it. A failure shows what the server answered, as it does today.</p>
   <h3>One way of writing a change</h3>
-  <p>An entry, a comparison and a rollback's “what goes back” draw the same row: a badge with the action, the resource when the page lists several, the time, revision and batch when there are any, and the change below.</p>
+  <p>An entry, a comparison and a rollback's “what goes back” draw the same badge and the same lines: a badge with the action, the resource when the page lists several, and the change. An entry also has its time, in the reader's own time zone, and its revision and batch when there are any, and keeps its change folded under “Details”; a comparison shows the change below the badge.</p>
   <table>
     <tr><th>The field</th><th>How it is written</th></tr>
     <tr><td>a short value</td><td><code>maxLength: 80 → 120</code>, with <code>(none)</code> for a side that has no value</td></tr>
     <tr><td><code>content</code>, <code>llmGuide</code>, a persona's texts</td><td>the changed lines with two kept lines around each change, and <code>… 37 unchanged lines</code> for the rest</td></tr>
     <tr><td>a procedure's steps and local facts</td><td>a line per part, <code>step 'askCity' changed</code>, which opens to its fields written the same way</td></tr>
-    <tr><td>an added entry</td><td>folded as “7 fields”, since it holds the whole resource</td></tr>
+    <tr><td>an added entry</td><td>says “7 fields”, since it holds the whole resource</td></tr>
   </table>
   <p>The action keeps its own word: an entry is something that happened (added, edited, deleted, renamed, turned on, turned off, created, pushed), and a comparison is a net result (added, removed, changed). The same colour means the same thing in both. A comparison's added or removed resource lists no fields, as <code>version-diff</code> says.</p>
   <div class="callout decision"><p><b>The comparison's way, everywhere</b> (owner's decision). Kept lines say where a change sits, folds keep a long article short, and two separate edits stay two. Removed and added lines alone would read two edits far apart as everything between them rewritten, keep a procedure as JSON, and lose the folds <code>version-diff</code> promises. The web and <code>suwagcms history</code> then write an entry differently, as the CLI does not change.</p></div>
