@@ -176,8 +176,8 @@ importers:
   .:
     dependencies:
       '@maniumek/suwfrontkit':
-        specifier: 0.16.1
-        version: 0.16.1(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
+        specifier: 0.16.2
+        version: 0.16.2(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
       '@tailwindcss/vite':
         specifier: ^4.3.3
         version: 4.3.5(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -667,8 +667,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@maniumek/suwfrontkit@0.16.1':
-    resolution: {integrity: sha512-KLFaY2HaKPDYw8PGJswwLwSkuuHvdIJyMx00ItoAOjp30FgvwRSUJOWqhxHDMwr5vpPJmLfz6oF58KkaLlIxdQ==}
+  '@maniumek/suwfrontkit@0.16.2':
+    resolution: {integrity: sha512-KzN41QJTvhDcpzyg54bDcFZd2/+lhrkm2v+xr7zrtM4lu50S0NMk20HCMjA2g4XIBMyznrCJrT+5DqTWs0qkwg==}
     peerDependencies:
       '@tanstack/react-query': ^5.0.0
       '@xyflow/react': ^13.0.2
@@ -3942,7 +3942,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@maniumek/suwfrontkit@0.16.1(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)':
+  '@maniumek/suwfrontkit@0.16.2(@tanstack/react-query@5.108.2(@types/react@19.3.0)(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)':
     dependencies:
       '@fontsource-variable/inter': 5.3.0
       class-variance-authority: 0.7.1
