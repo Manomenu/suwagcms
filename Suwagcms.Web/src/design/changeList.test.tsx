@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Router } from "wouter";
 
 import { ChangeList, type ChangeLine } from "./changeList";
@@ -68,17 +68,19 @@ function textOf(html: string): string {
     return html.replace(/<[^>]+>/g, " ");
 }
 
+afterEach(() => {
+    vi.unstubAllEnvs();
+});
+
 describe("the shared list of changes", () => {
     it("AC-change-history-1: an entry shows its action, time, revision and the changed field's old and new values", () => {
+        vi.stubEnv("TZ", "UTC");
         const html = panel([edited, added]);
 
         expect(html).toContain('aria-label="History"');
         expect(html).toContain("edited");
         expect(html).toContain('<time dateTime="2026-11-04T21:40:00.000Z"');
-        const local = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(
-            new Date("2026-11-04T21:40:00Z"),
-        );
-        expect(html).toContain(`>${local}</time>`);
+        expect(html).toContain(">4 Nov 2026, 21:40</time>");
         expect(html).toContain("revision 8");
         expect(html).toContain("content");
         expect(html).toContain("Wycena domu: 900 zł");
