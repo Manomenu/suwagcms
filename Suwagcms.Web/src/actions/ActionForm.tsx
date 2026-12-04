@@ -1,12 +1,13 @@
-import { Paper } from "@maniumek/suwfrontkit";
 import { useSaveForm } from "@/api/saveForm";
-import { FormFooter } from "@/design/formFooter";
+import type { UsageLink } from "@/api/usage";
+import { ResourceEdit, type ResourceEditProps } from "@/design/resourceEdit";
 
 import { bodyOf, placeOf, placesOf, type ActionForm as ActionFormState } from "./actionForm";
 import { ActionFields } from "./ActionFields";
 import { actionsApi } from "./api";
 
 export function ActionForm({
+    frame,
     bot,
     initial,
     editing,
@@ -16,6 +17,7 @@ export function ActionForm({
     onCancel,
     testRun,
 }: {
+    frame: ResourceEditProps<UsageLink>;
     bot: string;
     initial: ActionFormState;
     editing: boolean;
@@ -31,19 +33,17 @@ export function ActionForm({
         onSaved,
         onCancel,
     });
-    const { form, change, submit, mistakes } = saving;
+    const { form, change, mistakes } = saving;
 
     const places = placesOf(form);
     const loose = mistakes.filter((mistake) => !places.includes(placeOf(mistake)));
     return (
-        <>
-            <Paper>
-                <form onSubmit={submit} className="flex flex-col gap-3" aria-label={editing ? `Edit ${initial.id}` : "Add an action"}>
-                    <ActionFields form={form} mistakes={mistakes} idLocked={editing} onChange={change} />
-                    <FormFooter saving={saving} loose={loose} editing={editing} reloadLabel="Reload the actions" onReload={onReload} />
-                </form>
-            </Paper>
-            {testRun?.(saving.dirty)}
-        </>
+        <ResourceEdit
+            {...frame}
+            form={{ saving, loose, editing, reloadLabel: "Reload the actions", onReload }}
+            after={testRun?.(saving.dirty)}
+        >
+            <ActionFields form={form} mistakes={mistakes} idLocked={editing} onChange={change} />
+        </ResourceEdit>
     );
 }

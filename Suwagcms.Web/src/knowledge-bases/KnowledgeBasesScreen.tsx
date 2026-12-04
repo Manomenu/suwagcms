@@ -26,14 +26,21 @@ export function KnowledgeBasesScreen({ bot }: { bot: string }) {
             />
         );
 
+    const frame = {
+        showUses: false,
+        noun: "knowledge base",
+        plural: "knowledge bases",
+        addTitle: "Add a knowledge base",
+        ...editor.panels,
+    };
+    if (!frame.ready || frame.missingId !== null) return <ResourceEdit {...frame}>{null}</ResourceEdit>;
     return (
-        <ResourceEdit showUses={false} noun="knowledge base" plural="knowledge bases" addTitle="Add a knowledge base" {...editor.panels}>
-            <KnowledgeBaseForm
-                key={editor.item?.id ?? "add"}
-                bot={bot}
-                initial={editor.item === null ? emptyForm() : formOf(editor.item)}
-                {...editor.formProps}
-            />
-        </ResourceEdit>
+        <KnowledgeBaseForm
+            key={editor.item?.id ?? "add"}
+            frame={frame}
+            bot={bot}
+            initial={editor.item === null ? emptyForm() : formOf(editor.item)}
+            {...editor.formProps}
+        />
     );
 }

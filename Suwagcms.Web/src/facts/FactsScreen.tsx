@@ -18,14 +18,15 @@ export function FactsScreen({ bot }: { bot: string }) {
     if (!editor.isOpen)
         return <FactsView bot={bot} history={editor.listHistory} facts={editor.items} addHref={editor.addHref} hrefOf={editor.hrefOf} />;
 
+    const frame = { showUses: false, noun: "fact", plural: "facts", addTitle: "Add a fact", idWord: "name", ...editor.panels };
+    if (!frame.ready || frame.missingId !== null) return <ResourceEdit {...frame}>{null}</ResourceEdit>;
     return (
-        <ResourceEdit showUses={false} noun="fact" plural="facts" addTitle="Add a fact" idWord="name" {...editor.panels}>
-            <FactForm
-                key={editor.item?.name ?? "add"}
-                bot={bot}
-                initial={editor.item === null ? emptyForm() : formOf(editor.item)}
-                {...editor.formProps}
-            />
-        </ResourceEdit>
+        <FactForm
+            key={editor.item?.name ?? "add"}
+            frame={frame}
+            bot={bot}
+            initial={editor.item === null ? emptyForm() : formOf(editor.item)}
+            {...editor.formProps}
+        />
     );
 }

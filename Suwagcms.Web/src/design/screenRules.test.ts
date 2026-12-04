@@ -54,14 +54,15 @@ describe("the rules of every screen", () => {
         ]) {
             expect(sources[`/src/${feature}View.tsx`]).toContain("<ResourceList");
         }
-        for (const feature of [
-            "facts/Facts",
-            "knowledge-bases/KnowledgeBases",
-            "articles/Articles",
-            "actions/Actions",
-            "procedures/Procedure",
+        for (const edit of [
+            "facts/FactForm",
+            "knowledge-bases/KnowledgeBaseForm",
+            "articles/ArticleForm",
+            "actions/ActionForm",
+            "actions/ActionsScreen",
+            "procedures/ProcedureScreen",
         ]) {
-            expect(sources[`/src/${feature}Screen.tsx`]).toContain("<ResourceEdit");
+            expect(sources[`/src/${edit}.tsx`]).toContain("<ResourceEdit");
         }
     });
 
@@ -81,15 +82,19 @@ describe("the rules of every screen", () => {
     });
 
     it("AC-procedure-creator-45: every edit screen's Save sits in the shared actions that stay in view", () => {
-        expect(sources["/src/design/formFooter.tsx"]).toContain("<StickyActions");
-        expect(sources["/src/procedures/ProcedureForm.tsx"]).toContain("<StickyActions");
+        expect(sources["/src/design/resourceEdit.tsx"]).toContain("{...(form === undefined ? {} : submissionOf(form))}");
+        for (const form of ["facts/FactForm", "knowledge-bases/KnowledgeBaseForm", "articles/ArticleForm", "actions/ActionForm"]) {
+            expect(sources[`/src/${form}.tsx`]).toMatch(/form=\{\{ saving, loose, editing,/);
+        }
+        expect(filesWith(/<StickyActions/)).toEqual(["/src/procedures/ProcedureForm.tsx"]);
     });
 
     it("AC-pagination-9: every list draws its controls with the one module, and nothing else moves between pages", () => {
         const moves = />\s*(Previous|Next)( page)?\s*<|["'`](Previous|Next)( page)?["'`]/;
         expect(filesWith(moves)).toEqual([]);
         expect(filesWith(/older changes|load more|show more/i)).toEqual([]);
-        expect(filesWith(/<Paginated\b/).sort()).toEqual(["/src/design/changeList.tsx", "/src/versions/VersionsView.tsx"]);
+        expect(filesWith(/<Paginated\b/)).toEqual(["/src/versions/VersionsView.tsx"]);
+        expect(sources["/src/design/changeList.tsx"]).toContain("<History");
         expect(sources["/src/design/resourceList.tsx"]).toContain("{ paging }");
         expect(filesWith(/usePagedRows\(/).sort()).toEqual([
             "/src/actions/ActionsView.tsx",
@@ -104,7 +109,8 @@ describe("the rules of every screen", () => {
 
     it("AC-change-history-18: every list of changes uses the one module, and no other source draws a change's row or its lines", () => {
         expect(filesWith(/<ChangeList\b/).sort()).toEqual(["/src/design/page.tsx", "/src/history/HistoryScreen.tsx"]);
-        expect(filesWith(/<ChangeRow\b/).sort()).toEqual(["/src/design/changeList.tsx", "/src/versions/comparison.tsx"]);
+        expect(filesWith(/<ChangeRow\b/)).toEqual(["/src/versions/comparison.tsx"]);
+        expect(filesWith(/function ChangeRow\b/)).toEqual(["/src/design/changeList.tsx"]);
         expect(sources["/src/procedures/ProcedureScreen.tsx"]).toContain("<ResourceEdit");
         expect(sources["/src/procedures/ProcedureScreen.tsx"]).toContain("history={history}");
         expect(filesWith(/<ComparisonRows\b/).sort()).toEqual(["/src/versions/VersionView.tsx", "/src/versions/VersionsView.tsx"]);
@@ -132,7 +138,9 @@ describe("the rules of every screen", () => {
             );
         }
         expect(sources["/src/design/resourceList.tsx"]).toContain("below={<HistoryPanel {...history} />}");
-        expect(sources["/src/design/resourceEdit.tsx"]).toContain("below={editedId === null ? undefined : <HistoryPanel {...history} />}");
+        expect(sources["/src/design/resourceEdit.tsx"]).toMatch(
+            /below=\{\s*<>\s*\{after\}\s*\{editedId !== null && <HistoryPanel \{\.\.\.history\} \/>\}\s*<\/>\s*\}/,
+        );
         expect(sources["/src/versions/VersionView.tsx"]).toMatch(/<Page\b[^>]*\bhistory=\{\{/);
         expect(sources["/src/design/page.tsx"]).toMatch(
             /\{children\}\s*\{history !== undefined && <HistoryPanel \{\.\.\.history\} \/>\}\s*<\/Frame>/,
@@ -167,7 +175,9 @@ describe("the rules of every screen", () => {
     });
 
     it("AC-change-history-19: the shared module holds no word for what it lists", () => {
-        expect(sources["/src/design/changeList.tsx"]).not.toMatch(/history/i);
+        const texts = [...(sources["/src/design/changeList.tsx"] ?? "").matchAll(/"[^"]*"|`[^`]*`|>[^<>{}]+</g)].map(([text]) => text);
+        expect(texts.filter((text) => text.includes("No change has been recorded since"))).toHaveLength(1);
+        expect(texts.join(" ")).not.toMatch(/history/i);
     });
 
     it("AC-pagination-12: the panel asks for as many entries as the server's page size, never a number of its own", () => {
@@ -186,7 +196,7 @@ describe("the rules of every screen", () => {
     });
 
     it("AC-delete-guard-7: a fact, a knowledge base and an action refer to nothing, so their edit screens turn Uses off", () => {
-        expect(filesWith(/showUses=\{false\}/, (path) => path.endsWith(".test.tsx")).sort()).toEqual([
+        expect(filesWith(/showUses(=\{|: )false/, (path) => path.endsWith(".test.tsx")).sort()).toEqual([
             "/src/actions/ActionsScreen.tsx",
             "/src/facts/FactsScreen.tsx",
             "/src/knowledge-bases/KnowledgeBasesScreen.tsx",

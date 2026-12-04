@@ -78,41 +78,40 @@ export function ArticlesScreen({ bot }: { bot: string }) {
     }
 
     const article = editor.item;
-    return (
-        <ResourceEdit
-            noun="article"
-            plural="articles"
-            addTitle="Add an article"
-            {...editor.panels}
-            notice={notice}
-            panel={
-                article !== null && (
-                    <AvailabilityPanel
-                        id={article.id}
-                        off={availability.isOff("article", article.id)}
-                        delivery={availability.delivery}
-                        usedBy={editor.panels.usage?.usage?.usedBy ?? null}
-                        onTurn={(off) => {
-                            availability.turn("article", article.id, off);
-                        }}
-                    />
-                )
-            }
-        >
-            <ArticleForm
-                key={article?.id ?? "add"}
-                bot={bot}
-                bases={bases}
-                initial={article === null ? emptyForm(knowledgeBase !== "" ? knowledgeBase : (bases[0]?.id ?? "")) : formOf(article)}
-                {...editor.formProps}
-                onReload={() => {
-                    if (article !== null) {
-                        editor.reload();
-                        editor.openById(article.id);
-                    }
+    const frame = {
+        noun: "article",
+        plural: "articles",
+        addTitle: "Add an article",
+        ...editor.panels,
+        notice,
+        panel: article !== null && (
+            <AvailabilityPanel
+                id={article.id}
+                off={availability.isOff("article", article.id)}
+                delivery={availability.delivery}
+                usedBy={editor.panels.usage?.usage?.usedBy ?? null}
+                onTurn={(off) => {
+                    availability.turn("article", article.id, off);
                 }}
-                onOpenArticle={openLinked}
             />
-        </ResourceEdit>
+        ),
+    };
+    if (!frame.ready || frame.missingId !== null) return <ResourceEdit {...frame}>{null}</ResourceEdit>;
+    return (
+        <ArticleForm
+            key={article?.id ?? "add"}
+            frame={frame}
+            bot={bot}
+            bases={bases}
+            initial={article === null ? emptyForm(knowledgeBase !== "" ? knowledgeBase : (bases[0]?.id ?? "")) : formOf(article)}
+            {...editor.formProps}
+            onReload={() => {
+                if (article !== null) {
+                    editor.reload();
+                    editor.openById(article.id);
+                }
+            }}
+            onOpenArticle={openLinked}
+        />
     );
 }

@@ -74,7 +74,11 @@ describe("the shared list of changes", () => {
 
         expect(html).toContain('aria-label="History"');
         expect(html).toContain("edited");
-        expect(html).toContain("2026-11-04 21:40");
+        expect(html).toContain('<time dateTime="2026-11-04T21:40:00.000Z"');
+        const local = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(
+            new Date("2026-11-04T21:40:00Z"),
+        );
+        expect(html).toContain(`>${local}</time>`);
         expect(html).toContain("revision 8");
         expect(html).toContain("content");
         expect(html).toContain("Wycena domu: 900 zł");
@@ -97,7 +101,7 @@ describe("the shared list of changes", () => {
     it("AC-change-history-6: another page is offered only when there is one", () => {
         expect(list([edited], 2)).toContain("Page 1 of 2");
         expect(list([edited], 2)).toContain('role="group" aria-label="Pages" aria-hidden="false"');
-        expect(list([edited], 1)).toContain('role="group" aria-label="Pages" aria-hidden="true"');
+        expect(list([edited], 1)).not.toContain('aria-label="Pages"');
     });
 
     it("AC-change-history-6: the bot's list names each resource with a link to its own history", () => {
@@ -122,6 +126,7 @@ describe("the shared list of changes", () => {
         for (const html of [list(null), list([]), list([edited, added, deleted], 2)]) {
             expect(html).not.toMatch(/<h[1-6]/);
             expect(textOf(html)).not.toMatch(/history/i);
+            expect(html).not.toMatch(/aria-label="[^"]*history/i);
         }
     });
 
@@ -210,7 +215,10 @@ describe("the shared list of changes", () => {
         expect(html).not.toContain("{");
     });
 
-    it("AC-change-history-1: an add stays folded as how many fields it holds", () => {
-        expect(list([added])).toMatch(/<details[^>]*><summary[^>]*>2 fields<\/summary>/);
+    it("AC-change-history-1: an add says how many fields it holds and keeps them folded", () => {
+        const html = list([added]);
+
+        expect(html).toContain(">2 fields<");
+        expect(html).toMatch(/<details[^>]*><summary[^>]*>Details<\/summary>(?:(?!<\/details>).)*title: /);
     });
 });

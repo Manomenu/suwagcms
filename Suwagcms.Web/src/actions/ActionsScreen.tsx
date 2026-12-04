@@ -43,45 +43,43 @@ export function ActionsScreen({ bot }: { bot: string }) {
     }
 
     const action = editor.item;
+    const frame = {
+        showUses: false,
+        noun: "action",
+        plural: "actions",
+        addTitle: "Add an action",
+        ...editor.panels,
+        editable: action !== null && !isCode(action),
+        notice,
+        panel: action !== null && (
+            <AvailabilityPanel
+                id={action.id}
+                off={availability.isOff("action", action.id)}
+                delivery={availability.delivery}
+                usedBy={editor.panels.usage?.usage?.usedBy ?? null}
+                onTurn={(off) => {
+                    availability.turn("action", action.id, off);
+                }}
+            />
+        ),
+    };
+    if (!frame.ready || frame.missingId !== null) return <ResourceEdit {...frame}>{null}</ResourceEdit>;
+    if (action !== null && isCode(action)) {
+        return (
+            <ResourceEdit {...frame}>
+                <CodeActionPanel action={action} onClose={editor.close} />
+                <TestRunPanel bot={bot} action={action} unsaved={false} />
+            </ResourceEdit>
+        );
+    }
     return (
-        <ResourceEdit
-            showUses={false}
-            noun="action"
-            plural="actions"
-            addTitle="Add an action"
-            {...editor.panels}
-            editable={action !== null && !isCode(action)}
-            notice={notice}
-            panel={
-                action !== null && (
-                    <AvailabilityPanel
-                        id={action.id}
-                        off={availability.isOff("action", action.id)}
-                        delivery={availability.delivery}
-                        usedBy={editor.panels.usage?.usage?.usedBy ?? null}
-                        onTurn={(off) => {
-                            availability.turn("action", action.id, off);
-                        }}
-                    />
-                )
-            }
-        >
-            {action !== null && isCode(action) ? (
-                <>
-                    <CodeActionPanel action={action} onClose={editor.close} />
-                    <TestRunPanel bot={bot} action={action} unsaved={false} />
-                </>
-            ) : (
-                <ActionForm
-                    key={action?.id ?? "add"}
-                    bot={bot}
-                    initial={action === null ? emptyForm() : formOf(action)}
-                    {...editor.formProps}
-                    {...(action === null
-                        ? {}
-                        : { testRun: (unsaved: boolean) => <TestRunPanel bot={bot} action={action} unsaved={unsaved} /> })}
-                />
-            )}
-        </ResourceEdit>
+        <ActionForm
+            key={action?.id ?? "add"}
+            frame={frame}
+            bot={bot}
+            initial={action === null ? emptyForm() : formOf(action)}
+            {...editor.formProps}
+            {...(action === null ? {} : { testRun: (unsaved: boolean) => <TestRunPanel bot={bot} action={action} unsaved={unsaved} /> })}
+        />
     );
 }

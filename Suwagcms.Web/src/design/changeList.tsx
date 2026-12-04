@@ -1,4 +1,4 @@
-import { Alert, Anchor, Badge, DiffLines, Paginated, Spinner, type DiffLine, type Paging } from "@maniumek/suwfrontkit";
+import { Anchor, Badge, DiffLines, History, type DiffLine, type Paging } from "@maniumek/suwfrontkit";
 import type { ReactNode } from "react";
 
 export interface WrittenField {
@@ -73,22 +73,8 @@ function Part({ part }: { part: WrittenPart }) {
     );
 }
 
-export function ChangeRow({
-    action,
-    resource,
-    details = [],
-    fields,
-    parts,
-    foldedAs,
-}: {
-    action: string;
-    resource?: ReactNode;
-    details?: string[];
-    fields: WrittenField[];
-    parts: WrittenPart[];
-    foldedAs?: string;
-}) {
-    const change = (
+function Change({ fields, parts }: { fields: WrittenField[]; parts: WrittenPart[] }) {
+    return (
         <>
             {fields.map((field) => (
                 <Field key={field.field} field={field} />
@@ -98,56 +84,65 @@ export function ChangeRow({
             ))}
         </>
     );
+}
+
+function Action({ action }: { action: string }) {
+    return <Badge variant={VARIANTS[action] ?? "neutral"}>{action}</Badge>;
+}
+
+export function ChangeRow({
+    action,
+    resource,
+    fields,
+    parts,
+}: {
+    action: string;
+    resource: ReactNode;
+    fields: WrittenField[];
+    parts: WrittenPart[];
+}) {
     return (
         <li className="flex flex-col gap-1 border-b border-border pb-2 last:border-b-0 last:pb-0">
             <div className="flex flex-wrap items-center gap-2 text-sm">
-                <Badge variant={VARIANTS[action] ?? "neutral"}>{action}</Badge>
-                {resource !== undefined && <span>{resource}</span>}
-                {details.map((detail) => (
-                    <span key={detail} className="text-muted-foreground">
-                        {detail}
-                    </span>
-                ))}
+                <Action action={action} />
+                <span>{resource}</span>
             </div>
-            {foldedAs === undefined ? (
-                change
-            ) : (
-                <details className="text-sm">
-                    <summary className="cursor-pointer text-muted-foreground">{foldedAs}</summary>
-                    {change}
-                </details>
-            )}
+            <Change fields={fields} parts={parts} />
         </li>
     );
 }
 
-function detailsOf(line: ChangeLine): string[] {
+function notesOf(line: ChangeLine): string[] {
     return [
-        line.at.slice(0, 16).replace("T", " "),
         ...(line.revision === null ? [] : [`revision ${String(line.revision)}`]),
         ...(line.batch === null ? [] : [`batch ${line.batch.slice(0, 8)}`]),
+        ...(line.action === "added" ? [`${String(line.changes.length)} ${line.changes.length === 1 ? "field" : "fields"}`] : []),
     ];
 }
 
-function Entry({ line, hrefOf }: { line: ChangeLine; hrefOf: ((line: ChangeLine) => string) | undefined }) {
-    return (
-        <ChangeRow
-            action={line.action}
-            details={detailsOf(line)}
-            fields={line.written?.fields ?? []}
-            parts={line.written?.parts ?? []}
-            {...(hrefOf === undefined
-                ? {}
-                : {
-                      resource: (
-                          <>
-                              {line.kind} <Anchor href={hrefOf(line)}>{line.resourceId}</Anchor>
-                          </>
-                      ),
-                  })}
-            {...(line.action === "added" ? { foldedAs: `${line.changes.length} ${line.changes.length === 1 ? "field" : "fields"}` } : {})}
-        />
-    );
+function entryOf(line: ChangeLine, hrefOf: ((line: ChangeLine) => string) | undefined) {
+    const fields = line.written?.fields ?? [];
+    const parts = line.written?.parts ?? [];
+    return {
+        id: String(line.id),
+        at: line.at,
+        what: (
+            <span className="inline-flex flex-wrap items-center gap-2">
+                <Action action={line.action} />
+                {hrefOf !== undefined && (
+                    <span>
+                        {line.kind} <Anchor href={hrefOf(line)}>{line.resourceId}</Anchor>
+                    </span>
+                )}
+                {notesOf(line).map((note) => (
+                    <span key={note} className="text-muted-foreground">
+                        {note}
+                    </span>
+                ))}
+            </span>
+        ),
+        ...(fields.length + parts.length === 0 ? {} : { details: <Change fields={fields} parts={parts} /> }),
+    };
 }
 
 export function ChangeList({
@@ -165,20 +160,18 @@ export function ChangeList({
     hrefOf?: (line: ChangeLine) => string;
     empty?: string;
 }) {
-    if (failure !== null) return <Alert variant="destructive">{failure}</Alert>;
-    if (entries === null) return <Spinner label="Loading…" size="sm" className="text-sm" />;
-    if (entries.length === 0) {
-        return (
-            <p className="text-sm text-muted-foreground">{empty ?? `No change has been recorded since ${since?.slice(0, 10) ?? ""}.`}</p>
-        );
-    }
     return (
-        <Paginated paging={paging}>
-            <ul className="flex flex-col gap-2">
-                {entries.map((line) => (
-                    <Entry key={String(line.id)} line={line} hrefOf={hrefOf} />
-                ))}
-            </ul>
-        </Paginated>
+        <History
+            entries={(entries ?? []).map((line) => entryOf(line, hrefOf))}
+            page={paging.page}
+            onPageChange={paging.onMove}
+            pageSize={1}
+            total={paging.pages}
+            {...(paging.hasNext === undefined ? {} : { hasNext: paging.hasNext })}
+            loading={entries === null || paging.asking}
+            failure={failure ?? paging.failure}
+            locale="en-GB"
+            labels={{ list: "", empty: empty ?? `No change has been recorded since ${since?.slice(0, 10) ?? ""}.` }}
+        />
     );
 }

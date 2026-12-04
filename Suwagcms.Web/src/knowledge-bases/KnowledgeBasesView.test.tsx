@@ -4,6 +4,8 @@ import { Router } from "wouter";
 
 import type { Mistake } from "@/api/client";
 import { PageSizeContext } from "@/api/pagination";
+import type { UsageLink } from "@/api/usage";
+import type { ResourceEditProps } from "@/design/resourceEdit";
 
 import type { KnowledgeBase } from "./api";
 import { HINTS, emptyForm, fieldOf, mistakesFor, saveOf } from "./knowledgeBaseForm";
@@ -15,6 +17,26 @@ const noHistory = {
     since: "2026-11-04T08:00:00+00:00",
     failure: null,
     paging: { page: 1, pages: 1, asking: false, failure: null, onMove: () => undefined },
+};
+
+const frame: ResourceEditProps<UsageLink> = {
+    noun: "knowledge base",
+    plural: "knowledge bases",
+    addTitle: "Add a knowledge base",
+    backHref: "/list",
+    ready: true,
+    missingId: null,
+    editedId: null,
+    deleteFailure: null,
+    dirty: false,
+    changingId: false,
+    onChangingId: () => undefined,
+    preview: () => Promise.resolve({ lines: [], mistakes: [] }),
+    apply: () => Promise.resolve({ lines: [], mistakes: [] }),
+    onChanged: () => undefined,
+    usage: null,
+    onDelete: () => Promise.resolve(),
+    history: noHistory,
 };
 
 const bases: KnowledgeBase[] = [
@@ -61,6 +83,7 @@ describe("the language of a knowledge base", () => {
     function form(): string {
         return renderToStaticMarkup(
             <KnowledgeBaseForm
+                frame={frame}
                 bot="rzeczoznawca"
                 initial={emptyForm()}
                 editing={false}
@@ -110,6 +133,7 @@ describe("the embedding profile and results of a knowledge base", () => {
     function form(): string {
         return renderToStaticMarkup(
             <KnowledgeBaseForm
+                frame={frame}
                 bot="rzeczoznawca"
                 initial={emptyForm()}
                 editing={false}

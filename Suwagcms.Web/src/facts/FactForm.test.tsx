@@ -3,10 +3,38 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { UsageLink } from "@/api/usage";
+import type { ResourceEditProps } from "@/design/resourceEdit";
+
 import { emptyForm } from "./factForm";
 import { FactForm } from "./FactForm";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+const frame: ResourceEditProps<UsageLink> = {
+    noun: "fact",
+    plural: "facts",
+    addTitle: "Add a fact",
+    backHref: "/list",
+    ready: true,
+    missingId: null,
+    editedId: null,
+    deleteFailure: null,
+    dirty: false,
+    changingId: false,
+    onChangingId: () => undefined,
+    preview: () => Promise.resolve({ lines: [], mistakes: [] }),
+    apply: () => Promise.resolve({ lines: [], mistakes: [] }),
+    onChanged: () => undefined,
+    usage: null,
+    onDelete: () => Promise.resolve(),
+    history: {
+        entries: [],
+        since: null,
+        failure: null,
+        paging: { page: 1, pages: 1, asking: false, failure: null, onMove: () => undefined },
+    },
+};
 
 afterEach(() => {
     document.body.replaceChildren();
@@ -23,6 +51,7 @@ describe("FactForm", () => {
         act(() => {
             root.render(
                 <FactForm
+                    frame={frame}
                     bot="rzeczoznawca"
                     initial={{ ...emptyForm(), name: "customer.city" }}
                     editing

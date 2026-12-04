@@ -1,8 +1,9 @@
-import { Alert, Paper, Spinner } from "@maniumek/suwfrontkit";
+import { Alert, Spinner } from "@maniumek/suwfrontkit";
 import { useEffect, useState } from "react";
 
 import { useSaveForm } from "@/api/saveForm";
-import { FormFooter } from "@/design/formFooter";
+import type { UsageLink } from "@/api/usage";
+import { ResourceEdit, type ResourceEditProps } from "@/design/resourceEdit";
 
 import { articlesApi, fetchArticles, fetchProcedures, type KnowledgeBase } from "./api";
 import type { LinkTarget } from "./articleLink";
@@ -11,6 +12,7 @@ import { ArticleFields } from "./ArticleFields";
 import { linkTargets } from "./articlePicker";
 
 export function ArticleForm({
+    frame,
     bot,
     initial,
     bases,
@@ -21,6 +23,7 @@ export function ArticleForm({
     onCancel,
     onOpenArticle,
 }: {
+    frame: ResourceEditProps<UsageLink>;
     bot: string;
     initial: FormState;
     bases: KnowledgeBase[];
@@ -38,7 +41,7 @@ export function ArticleForm({
         onCancel,
         same: (form, before) => !isDirty(form, before),
     });
-    const { form, change, submit, mistakes } = saving;
+    const { form, change, mistakes } = saving;
     const [targets, setTargets] = useState<LinkTarget[] | null>(null);
     const [targetsFailure, setTargetsFailure] = useState<string | null>(null);
 
@@ -61,23 +64,20 @@ export function ArticleForm({
 
     const loose = mistakes.filter((mistake) => fieldOf(mistake, form.id) === null);
     return (
-        <Paper>
-            <form onSubmit={submit} className="flex flex-col gap-3">
-                {targetsFailure !== null && <Alert variant="destructive">{targetsFailure}</Alert>}
-                {targets === null && targetsFailure === null && <Spinner label="Loading the form…" size="sm" />}
-                {targets !== null && (
-                    <ArticleFields
-                        form={form}
-                        bases={bases}
-                        mistakes={mistakes}
-                        idLocked={editing}
-                        targets={targets}
-                        onOpenArticle={onOpenArticle}
-                        onChange={change}
-                    />
-                )}
-                <FormFooter saving={saving} loose={loose} editing={editing} reloadLabel="Reload the article" onReload={onReload} />
-            </form>
-        </Paper>
+        <ResourceEdit {...frame} form={{ saving, loose, editing, reloadLabel: "Reload the article", onReload }}>
+            {targetsFailure !== null && <Alert variant="destructive">{targetsFailure}</Alert>}
+            {targets === null && targetsFailure === null && <Spinner label="Loading the form…" size="sm" />}
+            {targets !== null && (
+                <ArticleFields
+                    form={form}
+                    bases={bases}
+                    mistakes={mistakes}
+                    idLocked={editing}
+                    targets={targets}
+                    onOpenArticle={onOpenArticle}
+                    onChange={change}
+                />
+            )}
+        </ResourceEdit>
     );
 }

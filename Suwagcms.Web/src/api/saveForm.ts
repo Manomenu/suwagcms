@@ -6,7 +6,7 @@ import { mistakesOf, refusalOf, type Mistake } from "./client";
 export interface SaveForm<Form> {
     form: Form;
     change: (change: Partial<Form>) => void;
-    submit: (event: React.SyntheticEvent) => void;
+    submit: () => void;
     pending: boolean;
     refusal: ApiError | null;
     mistakes: Mistake[];
@@ -43,8 +43,7 @@ export function useSaveForm<Form>({
         change: (change) => {
             setForm((before) => ({ ...before, ...change }));
         },
-        submit: (event) => {
-            event.preventDefault();
+        submit: () => {
             setRefusal(null);
             startSaving(() =>
                 save(form)
