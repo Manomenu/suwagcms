@@ -1,12 +1,13 @@
-import { Paper } from "@maniumek/suwfrontkit";
 import { useSaveForm } from "@/api/saveForm";
-import { FormFooter } from "@/design/formFooter";
+import type { UsageLink } from "@/api/usage";
+import { ResourceEdit, type ResourceEditProps } from "@/design/resourceEdit";
 
 import { factsApi } from "./api";
 import { bodyOf, fieldOf, type FactForm as FactFormState } from "./factForm";
 import { FactFields } from "./FactFields";
 
 export function FactForm({
+    frame,
     bot,
     initial,
     editing,
@@ -15,6 +16,7 @@ export function FactForm({
     onReload,
     onCancel,
 }: {
+    frame: ResourceEditProps<UsageLink>;
     bot: string;
     initial: FactFormState;
     editing: boolean;
@@ -29,15 +31,14 @@ export function FactForm({
         onSaved,
         onCancel,
     });
-    const { form, change, submit, mistakes } = saving;
+    const { form, change, mistakes } = saving;
 
     const loose = mistakes.filter((mistake) => fieldOf(mistake) === null);
     return (
-        <Paper>
-            <form onSubmit={submit} className="flex max-w-2xl flex-col gap-3">
+        <ResourceEdit {...frame} form={{ saving, loose, editing, reloadLabel: "Reload the facts", onReload }}>
+            <div className="flex max-w-2xl flex-col gap-3">
                 <FactFields bot={bot} form={form} mistakes={mistakes} nameLocked={editing} onChange={change} />
-                <FormFooter saving={saving} loose={loose} editing={editing} reloadLabel="Reload the facts" onReload={onReload} />
-            </form>
-        </Paper>
+            </div>
+        </ResourceEdit>
     );
 }

@@ -8,7 +8,6 @@ import { messageOf } from "@/api/client";
 import { editHref } from "@/api/resourceAddress";
 import { useResourceEditor } from "@/api/resourceEditor";
 import { AvailabilityNotice, AvailabilityPanel } from "@/design/availabilityPanel";
-import { ResourceEdit } from "@/design/resourceEdit";
 
 import { articlesApi, fetchArticles, fetchKnowledgeBases, type Filters, type KnowledgeBase } from "./api";
 import { emptyForm, formOf } from "./articleForm";
@@ -79,14 +78,15 @@ export function ArticlesScreen({ bot }: { bot: string }) {
 
     const article = editor.item;
     return (
-        <ResourceEdit
-            noun="article"
-            plural="articles"
-            addTitle="Add an article"
-            {...editor.panels}
-            notice={notice}
-            panel={
-                article !== null && (
+        <ArticleForm
+            key={article?.id ?? "add"}
+            frame={{
+                noun: "article",
+                plural: "articles",
+                addTitle: "Add an article",
+                ...editor.panels,
+                notice,
+                panel: article !== null && (
                     <AvailabilityPanel
                         id={article.id}
                         off={availability.isOff("article", article.id)}
@@ -96,23 +96,19 @@ export function ArticlesScreen({ bot }: { bot: string }) {
                             availability.turn("article", article.id, off);
                         }}
                     />
-                )
-            }
-        >
-            <ArticleForm
-                key={article?.id ?? "add"}
-                bot={bot}
-                bases={bases}
-                initial={article === null ? emptyForm(knowledgeBase !== "" ? knowledgeBase : (bases[0]?.id ?? "")) : formOf(article)}
-                {...editor.formProps}
-                onReload={() => {
-                    if (article !== null) {
-                        editor.reload();
-                        editor.openById(article.id);
-                    }
-                }}
-                onOpenArticle={openLinked}
-            />
-        </ResourceEdit>
+                ),
+            }}
+            bot={bot}
+            bases={bases}
+            initial={article === null ? emptyForm(knowledgeBase !== "" ? knowledgeBase : (bases[0]?.id ?? "")) : formOf(article)}
+            {...editor.formProps}
+            onReload={() => {
+                if (article !== null) {
+                    editor.reload();
+                    editor.openById(article.id);
+                }
+            }}
+            onOpenArticle={openLinked}
+        />
     );
 }

@@ -2,7 +2,6 @@ import { Alert, Spinner } from "@maniumek/suwfrontkit";
 import { Redirect } from "wouter";
 
 import { useResourceEditor } from "@/api/resourceEditor";
-import { ResourceEdit } from "@/design/resourceEdit";
 
 import { factsApi } from "./api";
 import { emptyForm, formOf } from "./factForm";
@@ -19,13 +18,12 @@ export function FactsScreen({ bot }: { bot: string }) {
         return <FactsView bot={bot} history={editor.listHistory} facts={editor.items} addHref={editor.addHref} hrefOf={editor.hrefOf} />;
 
     return (
-        <ResourceEdit showUses={false} noun="fact" plural="facts" addTitle="Add a fact" idWord="name" {...editor.panels}>
-            <FactForm
-                key={editor.item?.name ?? "add"}
-                bot={bot}
-                initial={editor.item === null ? emptyForm() : formOf(editor.item)}
-                {...editor.formProps}
-            />
-        </ResourceEdit>
+        <FactForm
+            key={editor.item?.name ?? "add"}
+            frame={{ showUses: false, noun: "fact", plural: "facts", addTitle: "Add a fact", idWord: "name", ...editor.panels }}
+            bot={bot}
+            initial={editor.item === null ? emptyForm() : formOf(editor.item)}
+            {...editor.formProps}
+        />
     );
 }

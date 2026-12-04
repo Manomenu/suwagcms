@@ -5,6 +5,7 @@ import {
     Button,
     InfoTip,
     ResourceEdit as Frame,
+    type Mistake,
     UsagePanel,
     type Usage,
     type UsageLink,
@@ -26,6 +27,71 @@ export function BackToList({ plural, backHref }: { plural: string; backHref: str
 
 function changeIdHelp(noun: string, idWord: string): string {
     return `Gives this ${noun} a new ${idWord} and rewrites every link and reference to it, all or nothing. You see what would change before anything does. Plain text naming it and versions already created stay as they are.`;
+}
+
+interface EditForm {
+    saving: {
+        submit: () => void;
+        pending: boolean;
+        refusal: { message: string } | null;
+        mistakes: readonly Mistake[];
+        forgetRefusal: () => void;
+        cancel: () => void;
+    };
+    loose: readonly Mistake[];
+    editing: boolean;
+    reloadLabel: string;
+    onReload: () => void;
+}
+
+function submissionOf({ saving, loose, editing, reloadLabel, onReload }: EditForm) {
+    const moved = saving.mistakes.some((mistake) => mistake.code === "resource.stale");
+    return {
+        onSubmit: saving.submit,
+        saving: saving.pending,
+        saveLabel: editing ? "Save" : "Add",
+        refusal: saving.mistakes.length === 0 ? (saving.refusal?.message ?? null) : null,
+        mistakes: loose,
+        onCancel: saving.cancel,
+        footerActions: moved && (
+            <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                    saving.forgetRefusal();
+                    onReload();
+                }}
+            >
+                {reloadLabel}
+            </Button>
+        ),
+    };
+}
+
+export interface ResourceEditProps<T> {
+    noun: string;
+    plural: string;
+    addTitle: string;
+    idWord?: string;
+    backHref: string;
+    ready: boolean;
+    missingId: string | null;
+    editedId: string | null;
+    editable?: boolean;
+    deleteFailure: string | null;
+    dirty: boolean;
+    changingId: boolean;
+    onChangingId: (changing: boolean) => void;
+    preview: ComponentProps<typeof ChangeIdDialog>["preview"];
+    apply: ComponentProps<typeof ChangeIdDialog>["apply"];
+    onChanged: (newId: string) => void;
+    usage: { usage: Usage<T> | null; failure: string | null; linkOf: (entry: T) => UsageLink } | null;
+    showUses?: boolean;
+    onDelete: () => Promise<void>;
+    history: HistoryPanelProps;
+    notice?: ReactNode;
+    panel?: ReactNode;
+    after?: ReactNode;
 }
 
 export function ResourceEdit<T>({
@@ -51,32 +117,10 @@ export function ResourceEdit<T>({
     history,
     notice,
     panel,
+    after,
+    form,
     children,
-}: {
-    noun: string;
-    plural: string;
-    addTitle: string;
-    idWord?: string;
-    backHref: string;
-    ready: boolean;
-    missingId: string | null;
-    editedId: string | null;
-    editable?: boolean;
-    deleteFailure: string | null;
-    dirty: boolean;
-    changingId: boolean;
-    onChangingId: (changing: boolean) => void;
-    preview: ComponentProps<typeof ChangeIdDialog>["preview"];
-    apply: ComponentProps<typeof ChangeIdDialog>["apply"];
-    onChanged: (newId: string) => void;
-    usage: { usage: Usage<T> | null; failure: string | null; linkOf: (entry: T) => UsageLink } | null;
-    showUses?: boolean;
-    onDelete: () => Promise<void>;
-    history: HistoryPanelProps;
-    notice?: ReactNode;
-    panel?: ReactNode;
-    children: ReactNode;
-}) {
+}: ResourceEditProps<T> & { form?: EditForm; children: ReactNode }) {
     const canChange = editedId !== null && editable;
     const usedBy = usage === null ? 0 : (usage.usage?.usedBy.length ?? null);
     const capitalNoun = `${noun.charAt(0).toUpperCase()}${noun.slice(1)}`;
@@ -141,7 +185,13 @@ export function ResourceEdit<T>({
                       },
                   }
                 : {})}
-            below={editedId === null ? undefined : <HistoryPanel {...history} />}
+            below={
+                <>
+                    {after}
+                    {editedId !== null && <HistoryPanel {...history} />}
+                </>
+            }
+            {...(form === undefined ? {} : submissionOf(form))}
         >
             {children}
         </Frame>

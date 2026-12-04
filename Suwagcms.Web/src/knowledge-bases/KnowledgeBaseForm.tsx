@@ -1,12 +1,14 @@
-import { Field, Input, Paper, Select } from "@maniumek/suwfrontkit";
+import { Field, Input, Select } from "@maniumek/suwfrontkit";
 import { useSaveForm } from "@/api/saveForm";
 import { LANGUAGES } from "@/api/languages";
-import { FormFooter } from "@/design/formFooter";
+import type { UsageLink } from "@/api/usage";
+import { ResourceEdit, type ResourceEditProps } from "@/design/resourceEdit";
 
 import { knowledgeBasesApi } from "./api";
 import { HINTS, fieldOf, mistakesFor, saveOf, type FieldName, type KnowledgeBaseForm as FormState } from "./knowledgeBaseForm";
 
 export function KnowledgeBaseForm({
+    frame,
     bot,
     initial,
     editing,
@@ -15,6 +17,7 @@ export function KnowledgeBaseForm({
     onReload,
     onCancel,
 }: {
+    frame: ResourceEditProps<UsageLink>;
     bot: string;
     initial: FormState;
     editing: boolean;
@@ -29,15 +32,15 @@ export function KnowledgeBaseForm({
         onSaved,
         onCancel,
     });
-    const { form, change, submit } = saving;
+    const { form, change } = saving;
 
     const mistakes = mistakesFor(saving.mistakes, form.id);
     const errorsOf = (field: FieldName) =>
         mistakes.filter((mistake) => fieldOf(mistake) === field).map((mistake) => `${mistake.message} ${mistake.fix}`);
     const loose = mistakes.filter((mistake) => fieldOf(mistake) === null);
     return (
-        <Paper>
-            <form onSubmit={submit} className="flex max-w-2xl flex-col gap-3">
+        <ResourceEdit {...frame} form={{ saving, loose, editing, reloadLabel: "Reload the knowledge bases", onReload }}>
+            <div className="flex max-w-2xl flex-col gap-3">
                 <Field prefix="knowledge-base" name="id" label="Id" hint={HINTS.id} errors={errorsOf("id")}>
                     {(props) => (
                         <Input
@@ -116,8 +119,7 @@ export function KnowledgeBaseForm({
                         />
                     )}
                 </Field>
-                <FormFooter saving={saving} loose={loose} editing={editing} reloadLabel="Reload the knowledge bases" onReload={onReload} />
-            </form>
-        </Paper>
+            </div>
+        </ResourceEdit>
     );
 }
