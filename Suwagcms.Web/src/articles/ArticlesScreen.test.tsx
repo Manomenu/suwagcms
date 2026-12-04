@@ -23,10 +23,6 @@ const cennik: Article = {
     revision: 3,
 };
 
-function json(body: unknown): Response {
-    return new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
-}
-
 afterEach(() => {
     document.body.replaceChildren();
     vi.unstubAllGlobals();
@@ -44,10 +40,10 @@ describe("the article edit screen", () => {
                 if (path === "/api/bots/sklep/articles/cennik")
                     return new Promise<Response>((resolve) => {
                         arrive = (article) => {
-                            resolve(json(article));
+                            resolve(Response.json(article));
                         };
                     });
-                if (path === "/api/bots/sklep/articles" || path === "/api/bots/sklep/knowledge-bases") return Promise.resolve(json([]));
+                if (path === "/api/bots/sklep/articles" || path === "/api/bots/sklep/knowledge-bases") return Promise.resolve(Response.json([]));
                 return new Promise<Response>(() => undefined);
             }),
         );
