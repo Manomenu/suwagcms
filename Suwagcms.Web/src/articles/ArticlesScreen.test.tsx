@@ -43,7 +43,8 @@ describe("the article edit screen", () => {
                             resolve(Response.json(article));
                         };
                     });
-                if (path === "/api/bots/sklep/articles" || path === "/api/bots/sklep/knowledge-bases") return Promise.resolve(Response.json([]));
+                if (path === "/api/bots/sklep/articles" || path === "/api/bots/sklep/knowledge-bases")
+                    return Promise.resolve(Response.json([]));
                 return new Promise<Response>(() => undefined);
             }),
         );
